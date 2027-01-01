@@ -1,0 +1,39 @@
+name: Add new videos
+# Opens a pull request when the channel has new public videos. Never merges it.
+# Needs the repository secret YOUTUBE_API_KEY; without it the job does nothing.
+on:
+  schedule:
+    - cron: "30 1 * * *" # 07:00 in India
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - if: env.YOUTUBE_API_KEY == ''
+        run: echo "::notice::No YOUTUBE_API_KEY secret yet, so nothing was checked."
+      - if: env.YOUTUBE_API_KEY != ''
+        uses: actions/checkout@v4
+      - if: env.YOUTUBE_API_KEY != ''
+        run: |
+          if gh pr list --state open --json headRefName --jq '.[].headRefName' | grep -q '^chore/sync-videos'; then
+            echo "::notice::An earlier pull request with new videos is still open."
+            exit 0
+          fi
+          python3 tools/sync.py
+          python3 tools/build.py
+          python3 tools/test_site.py
+          if [ -z "$(git status --porcelain)" ]; then exit 0; fi
+          branch="chore/sync-videos-$(date +%F)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -A data index.html songs shorts sitemap.xml
+          git commit -m "Update videos from YouTube"
+          git push origin "$branch"
+          gh pr create --title "New videos from YouTube" --body "Made by the daily job. Look at the names and sections, then merge to publish."
