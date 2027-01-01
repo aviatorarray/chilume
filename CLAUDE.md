@@ -12,7 +12,8 @@ This repository is public. Keep out keys, private addresses, personal details an
 | `data/songs.json` | Our tidy name and category (`cat`) per video; `slug` sets the last part of the page address |
 | `data/categories.json`, `data/featured.json` | Sections in order, each with its folder name; the popular songs on the home page: the first one with lyrics gets the large player |
 | `lyrics/<video id>.txt` | The words. First line `source: ...`, blank line, then verses, each with an optional `[ಪ]` or `[1]` line |
-| `tools/build.py` | Writes `index.html`, `songs/`, `sahitya/`, `shorts/`, `about/`, `en/`, `sitemap.xml`. Never edit those by hand |
+| `tools/build.py` | Writes `index.html`, `songs/`, `sahitya/`, `shorts/`, `about/`, `shlokas/`, `stories/`, `occasions/`, `books/`, `en/`, `sitemap.xml`. Never edit those by hand |
+| `data/layout.json` | The three main pages (songs, shlokas, stories) and their sections; shlokas by deity; occasions; the videos shown for each weekday, Sunday first. A video can be in several groups |
 | `data/redirects.json` | Old page address to video id, for pages that moved |
 | `assets/` | Style, search script, font, the two portraits (`singer.webp`, `namaste.webp`) and the logo |
 

@@ -10,6 +10,9 @@ for (const b of document.querySelectorAll('[data-step]')) {
 const share = document.querySelector('#share');
 if (share) share.href = 'https://wa.me/?text=' + encodeURIComponent(document.querySelector('h1').textContent.trim() + '\n' + location.href.split('#')[0]);
 
+const today = document.querySelector(`[data-day="${new Date().getDay()}"]`);
+if (today) today.hidden = document.querySelector('#today').hidden = false;
+
 const q = document.querySelector('#q');
 if (q) {
   const found = document.querySelector('#found'), sections = document.querySelector('#sections'), count = document.querySelector('#count');
