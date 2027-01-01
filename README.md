@@ -12,4 +12,4 @@ How the files fit together, and the rules for lyrics, are in `CLAUDE.md`.
 
 New videos: a daily GitHub job opens a pull request. It needs a repository secret `YOUTUBE_API_KEY` and, under Settings > Actions > General, "Allow GitHub Actions to create and approve pull requests".
 
-Font: Tiro Kannada, SIL Open Font License (`assets/tiro-kannada-OFL.txt`). Songs, lyrics pages and pictures: all rights reserved.
+Fonts, for Kannada and English: Noto Serif Kannada (headings) and Noto Sans Kannada (text), SIL Open Font License (`assets/noto-serif-OFL.txt`, `assets/noto-sans-OFL.txt`). Songs, lyrics pages and pictures: all rights reserved.
