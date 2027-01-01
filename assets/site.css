@@ -1,0 +1,40 @@
+@font-face{font-family:"Tiro Kannada";src:url(tiro-kannada.woff2) format("woff2");font-display:swap;unicode-range:U+0C80-0CFF,U+0964-0965,U+200C-200D}
+:root{color-scheme:light;--night:#140b05;--gold:#f2a63a;--turmeric:#ffc94d;--ink:#2a1002;--kumkum:#a3160f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--turmeric);color:var(--ink);font:17px/1.65 "Tiro Kannada","Noto Serif Kannada",Georgia,serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--kumkum);outline-offset:3px}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1080px;margin-inline:auto}
+.night{background:var(--night);color:#fff3dd}
+.night :focus-visible{outline-color:#fff}
+.top{padding-block:12px}
+.top .in{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.top a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.top .brand{font-size:24px;color:var(--gold)}
+h1{font-size:clamp(30px,5.2vw,50px);line-height:1.25;font-weight:400;margin:0 0 8px;text-wrap:balance}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.3;font-weight:400;margin:0}
+p{margin:0 0 12px;max-width:62ch}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero{padding-top:8px}
+.player{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:6px}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.portrait{border-radius:50%;max-width:min(100%,340px);margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:8px 20px;border:0;border-radius:6px;background:var(--kumkum);color:#fff;font:inherit;text-decoration:none;cursor:pointer;position:relative}
+.btn:hover{background:#7f0f09}
+.btn.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.plain:hover{background:var(--ink);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.lyrics header{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center;margin-bottom:24px}
+.verse{display:grid;grid-template-columns:3rem minmax(0,1fr);padding-block:18px;border-top:1px solid #2a100240;font-size:var(--size,22px);line-height:1.7}
+.verse b{font-weight:400;color:var(--kumkum)}
+.verse p{max-width:none;margin:0}
+.songs{list-style:none;margin:20px 0 0;padding:0}
+.songs a{display:block;padding:18px 0;border-top:1px solid #2a100240;text-decoration:none;font-size:24px}
+.songs a:hover{color:var(--kumkum)}
+.songs span{display:block;font-size:16px}
+footer p:last-child{margin:0}
+footer a{color:var(--gold)}
+@media(max-width:720px){.hero .in{grid-template-columns:minmax(0,1fr)}.verse{grid-template-columns:2rem minmax(0,1fr)}.verse{font-size:var(--size,20px)}}
+@media print{.night,.row,.player{display:none}body{background:#fff}}
