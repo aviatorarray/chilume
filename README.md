@@ -1,10 +1,15 @@
 # Chilume songbook
 
-Static site: one page per song, with the YouTube video and the lyrics. Plain HTML, CSS and JavaScript; nothing to build.
+Every public video of the Kannada channel [Chilume](https://www.youtube.com/@chilumeKannada), with lyrics where the singer has given them: https://aviatorarray.github.io/chilume-songbook/
 
-- See it locally: `python -m http.server 8077` in this folder, then open http://localhost:8077 (the YouTube player does not work when a file is opened by double-click).
-- New song: copy `songs/karpuraarati/`, change the video id, text and lyrics, and add a line to `index.html`.
-- Use the standard YouTube embed: no autoplay and no script that starts it. Autoplayed embeds do not add views, and ads need click-to-play (YouTube Help 171780, 132596).
-- Lyrics come only from the singer or a trusted source, word for word.
+Plain HTML, CSS and JavaScript, built by a small Python script with no packages to install.
+
+- Build: `python tools/build.py`
+- Check: `python tools/build.py --check` and `python tools/test_site.py`
+- See it locally: `python -m http.server 8077`, then http://localhost:8077
+
+How the files fit together, and the rules for lyrics, are in `CLAUDE.md`.
+
+New videos: a daily GitHub job opens a pull request. It needs a repository secret `YOUTUBE_API_KEY` and, under Settings > Actions > General, "Allow GitHub Actions to create and approve pull requests".
 
 Font: Tiro Kannada, SIL Open Font License (`assets/tiro-kannada-OFL.txt`). Songs, lyrics pages and pictures: all rights reserved.
