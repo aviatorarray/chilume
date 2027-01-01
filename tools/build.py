@@ -5,6 +5,7 @@ python tools/build.py --check    change nothing; fail if the pages or the data a
 python tools/build.py --missing  list the songs that still need lyrics
 """
 import json, re, sys
+from urllib.parse import quote
 from html import escape
 from pathlib import Path
 
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://aviatorarray.github.io/chilume/"
 CHANNEL = "https://www.youtube.com/@chilumeKannada"
 LANG = "kn"  # the language being written; make() sets it
-CONTACT = CHANNEL + "/about"  # where "contact us" leads
+PHONE, EMAIL = "9481350609", "chilume78@gmail.com"  # public: given by the owner for the site
 TALK = {"SP", "CH", "LL"}  # not songs: never listed as needing lyrics
 
 
@@ -192,6 +193,13 @@ def subscribe(style):
     return f'<a class="btn {style}" href="{CHANNEL}?sub_confirmation=1">{say("Subscribe ಮಾಡಿ", "Subscribe")}</a>'
 
 
+def contact(whatsapp="", email="plain", book=True):
+    """WhatsApp and email buttons, with the message already written when it is about a book."""
+    text = say("ನಮಸ್ಕಾರ, ನನಗೆ ಚಿಲುಮೆ ಪುಸ್ತಕ ಬೇಕು.", "Hello, I would like a Chilume book.") if book else say("ನಮಸ್ಕಾರ, ಚಿಲುಮೆ ವೆಬ್‌ಸೈಟ್ ನೋಡಿ ಬರೆಯುತ್ತಿದ್ದೇನೆ.", "Hello, I am writing from the Chilume website.")
+    return (f'<div class="row"><a class="btn {whatsapp}" href="https://wa.me/91{PHONE}?text={quote(text)}">WhatsApp: {PHONE[:5]} {PHONE[5:]}</a>'
+            f'<a class="btn {email}" href="mailto:{EMAIL}?subject={quote(say("ಚಿಲುಮೆ ಪುಸ್ತಕ", "Chilume book") if book else "Chilume")}">{EMAIL}</a></div>')
+
+
 def home(cats, items, shorts, feat, plan):
     by = {i["id"]: i for i in items}
     top = next((by[f] for f in feat if by[f]["lyrics"]), by[feat[0]])
@@ -240,7 +248,8 @@ def home(cats, items, shorts, feat, plan):
   <div><h2>{say("ಪುಸ್ತಕಗಳು", "Books")}</h2>
     <p class="lead">{say("“ಹಾಡೊಂದು ನಾ ಹಾಡುವೆನು” ಮತ್ತು “ಚಂದ್ರಕ್ಕನ ವಚನಗಳು”", "“Hadondu Na Haduvenu” and “Chandrakkana Vachanagalu”")}</p></div>
   <div><p>{say("ಪುಸ್ತಕ ಬೇಕಿದ್ದರೆ ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ.", "Would you like a copy? Please contact us.")}</p>
-    <div class="row"><a class="btn" href="{CONTACT}">{say("ಸಂಪರ್ಕಿಸಿ", "Contact us")}</a><a class="btn plain" href="books/">{say("ಪುಸ್ತಕಗಳ ಬಗ್ಗೆ", "About the books")}</a></div></div>
+    {contact()}
+    <p><a href="books/">{say("ಪುಸ್ತಕಗಳ ಬಗ್ಗೆ", "About the books")}</a></p></div>
 </div></section>
 <section class="band silk"><div class="in about">
   {portrait("")}
@@ -269,8 +278,9 @@ def about():
 </div></section>
 <section class="band soft"><div class="in">
   <h2>{say("ಸಂಪರ್ಕ", "Contact")}</h2>
-  <p>{say("ಹೊಸ ಹಾಡುಗಳಿಗಾಗಿ ಚಾನೆಲ್‌ಗೆ Subscribe ಆಗಿ. ಸಂಪರ್ಕದ ವಿವರ YouTube ಚಾನೆಲ್ ಪುಟದಲ್ಲಿದೆ.", "Subscribe to the channel for new songs. Contact details are on the YouTube channel page.")}</p>
-  <div class="row">{subscribe("")}<a class="btn plain" href="{CONTACT}">{say("ಸಂಪರ್ಕದ ವಿವರ", "Contact details")}</a></div>
+  <p>{say("ಹೊಸ ಹಾಡುಗಳಿಗಾಗಿ ಚಾನೆಲ್‌ಗೆ Subscribe ಆಗಿ. ಪುಸ್ತಕ ಅಥವಾ ಬೇರೆ ವಿಷಯಕ್ಕೆ WhatsApp ಅಥವಾ ಇಮೇಲ್ ಮಾಡಿ.", "Subscribe to the channel for new songs. For the books or anything else, send a WhatsApp message or an email.")}</p>
+  {contact(book=False)}
+  <div class="row">{subscribe("plain")}</div>
 </div></section>"""
     return page("about/", say(f"{singer()} ಪರಿಚಯ | About Chandrakala J Ayli", f"About {singer()} | Chilume"),
                 say(f"ಚಿಲುಮೆ ಚಾನೆಲ್ ಮತ್ತು {singer()} ಅವರ ಪರಿಚಯ.", f"About {singer()} and the Chilume channel."), main, here="about/")
@@ -285,7 +295,7 @@ def books(items, shorts):
     main = f"""<section class="band silk title"><div class="in">
   <h1>{say("ಪುಸ್ತಕಗಳು", "Books")}</h1>
   <p>{say("ಪುಸ್ತಕ ಬೇಕಿದ್ದರೆ ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ.", "Would you like a copy? Please contact us.")}</p>
-  <div class="row"><a class="btn pale" href="{CONTACT}">{say("ಸಂಪರ್ಕಿಸಿ", "Contact us")}</a></div>
+  {contact("pale", "line")}
 </div></section>
 <section class="band"><div class="in two">
   <div><h2>{say("ಹಾಡೊಂದು ನಾ ಹಾಡುವೆನು", "Hadondu Na Haduvenu")}</h2>
