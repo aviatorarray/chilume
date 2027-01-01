@@ -12,9 +12,9 @@ This repository is public. Keep out keys, private addresses, personal details an
 | `data/songs.json` | Our tidy name and category (`cat`) per video; `slug` sets the last part of the page address |
 | `data/categories.json`, `data/featured.json` | Sections in order, each with its folder name; the popular songs on the home page: the first one with lyrics gets the large player |
 | `lyrics/<video id>.txt` | The words. First line `source: ...`, blank line, then verses, each with an optional `[ಪ]` or `[1]` line |
-| `tools/build.py` | Writes `index.html`, `songs/`, `sahitya/`, `shorts/`, `about/`, `shlokas/`, `stories/`, `occasions/`, `books/`, `en/`, `sitemap.xml`. Never edit those by hand |
+| `tools/build.py` | Writes `index.html`, `songs/`, `sahitya/`, `about/`, `shlokas/`, `stories/`, `occasions/`, `books/`, `en/`, `sitemap.xml`. Never edit those by hand |
 | `data/layout.json` | The three main pages (songs, shlokas, stories) and their sections; shlokas by deity; occasions; the videos shown for each weekday, Sunday first. A video can be in several groups |
-| `data/redirects.json` | Old page address to video id, for pages that moved |
+| `data/redirects.json` | Old page address to video id, for pages that moved; an empty id sends people to the home page |
 | `assets/` | Style, search script, font, the two portraits (`singer.webp`, `namaste.webp`) and the logo |
 
 - Build: `python tools/build.py`. Songs without lyrics: `python tools/build.py --missing`.
@@ -28,6 +28,7 @@ This repository is public. Keep out keys, private addresses, personal details an
 - Write the singer as ಚಂದ್ರಕಲಾ ಜೆ ಐಲಿ / Chandrakala J Ayli. Never write that pictures were made with AI.
 - Two languages: Kannada at the main address, English under `en/` with the same paths. Both come from the same templates: every text on a page is `say(kannada, english)`.
 - English song names come from `en` in `data/songs.json`; without it `tools/roman.py` spells the Kannada name in English letters. Lyrics in English letters are made the same way, never typed.
+- No Shorts on the site (owner, 2027-01-01). `data/videos.json` still lists them, so the sync can tell them apart; the only one linked is the book launch video on `books/`.
 - One folder per section: `songs/<section>/<song>/`. Keep pages short: a long list gets split, not added to the home page.
 - Page addresses are permanent. Changing a live song's `slug` or `cat` moves its page, so add the old address to `data/redirects.json`.
 - Work on a branch. Open a pull request after the owner has checked the page. The owner merges, and merging publishes the site.

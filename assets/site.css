@@ -47,7 +47,7 @@ p{margin:0 0 12px;max-width:62ch}
 .btn.line:hover{background:#fff3dd;color:var(--ink)}
 .songs{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 32px}
 .songs a{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:center;height:100%;padding:12px 0;border-top:1px solid var(--line);text-decoration:none;font-size:19px;line-height:1.4}
-.songs a:hover,.shorts a:hover{color:var(--kumkum)}
+.songs a:hover{color:var(--kumkum)}
 .songs img{width:128px;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:var(--ink)}
 .songs span{overflow-wrap:anywhere}
 .songs small{display:block;font-size:15px}
@@ -59,10 +59,6 @@ p{margin:0 0 12px;max-width:62ch}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--ink);text-decoration:none}
 .chip:hover{background:var(--ink);color:#fff}
-.shorts{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 16px}
-.shorts a{text-decoration:none;display:block;line-height:1.4}
-.shorts img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:6px;background:var(--ink);margin-bottom:8px}
-.shorts span{overflow-wrap:anywhere}
 .brand{letter-spacing:0}
 .stage{background:#000;color:#fff;overflow:hidden;padding-inline:max(5vw,16px)}
 .stage .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:24px;min-height:min(620px,78vh)}
@@ -134,7 +130,5 @@ footer a{color:var(--gold)}
 @media(max-width:480px){.top .in>span{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.top span a{min-height:40px;font-size:18px}}
 @media(min-width:721px) and (max-width:1000px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){#today .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.doors a,.doors li:first-child a{padding:22px 0}.doors li+li{border-left:0;border-top:1px solid #ffffff33}}
-#latest .shorts{grid-template-columns:repeat(6,minmax(0,1fr))}
-@media(max-width:720px){#latest .shorts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.night,.row,.player{display:none}body{background:#fff}}
