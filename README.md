@@ -1,6 +1,6 @@
 # Chilume songbook
 
-Every public video of the Kannada channel [Chilume](https://www.youtube.com/@chilumeKannada), with lyrics where the singer has given them: https://aviatorarray.github.io/chilume-songbook/
+Every public video of the Kannada channel [Chilume](https://www.youtube.com/@chilumeKannada), with lyrics where the singer has given them: https://aviatorarray.github.io/chilume/
 
 Plain HTML, CSS and JavaScript, built by a small Python script with no packages to install.
 

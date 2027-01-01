@@ -1,6 +1,6 @@
 # Chilume songbook
 
-Public website for the Kannada channel Chilume, sung by Chandrakala J Ayli: https://aviatorarray.github.io/chilume-songbook/
+Public website for the Kannada channel Chilume, sung by Chandrakala J Ayli: https://aviatorarray.github.io/chilume/
 Goal: every public video of the channel is here, and every song has its lyrics.
 
 This repository is public. Keep out keys, private addresses, personal details and notes about the channel's income.

@@ -11,7 +11,7 @@ from pathlib import Path
 import names
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE = "https://aviatorarray.github.io/chilume-songbook/"
+SITE = "https://aviatorarray.github.io/chilume/"
 CHANNEL = "https://www.youtube.com/@chilumeKannada"
 SINGER = "ಚಂದ್ರಕಲಾ ಜೆ ಐಲಿ"
 TALK = {"SP", "CH", "LL"}  # not songs: never listed as needing lyrics
