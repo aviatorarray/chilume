@@ -60,7 +60,7 @@ def load():
             sys.exit(f"lyrics/{f.name}: no public long video has this id")
     if len({i["url"].lower() for i in items}) != len(items):
         sys.exit("Two songs have the same page address")
-    every = {i["id"]: i for i in items + shorts}
+    every = {i["id"]: i for i in items}
     plan = read_json("layout.json")
     for part in ("shlokas", "occasions", "days"):  # a video that left the channel drops out
         plan[part] = [[*g[:-1], [every[v] for v in g[-1] if v in every]] for g in plan[part]]
@@ -133,7 +133,7 @@ def page(path, title, about, main, image=SITE + "assets/chilume.jpg", extra="", 
 <footer class="band night"><div class="in foot">
   <div class="sign"><img src="{assets(path)}logo.webp" alt="{say("ಚಿಲುಮೆ ಲೋಗೋ", "Chilume logo")}" width="150" height="150" loading="lazy">
     <p>{singer()}, {say("ಗಂಗಾವತಿ", "Gangavathi")}</p></div>
-  <nav aria-label="{say("ಪುಟಗಳು", "Pages")}">{"".join(link(*m, mark=False) for m in [*menu, ("books/", "ಪುಸ್ತಕಗಳು", "Books"), ("shorts/", "ಶಾರ್ಟ್ಸ್", "Shorts")])}<a href="{CHANNEL}">YouTube</a></nav>
+  <nav aria-label="{say("ಪುಟಗಳು", "Pages")}">{"".join(link(*m, mark=False) for m in [*menu, ("books/", "ಪುಸ್ತಕಗಳು", "Books")])}<a href="{CHANNEL}">YouTube</a></nav>
 </div></footer>
 <script src="{assets(path)}site.js"></script>
 </body>
@@ -149,10 +149,9 @@ def row(i, top):
 
 
 def card(i):
-    words = say(" · ಸಾಹಿತ್ಯ ಸಹಿತ", " · With lyrics") if i.get("lyrics") else ""
-    to, note = (f'https://www.youtube.com/shorts/{i["id"]}', say("ಶಾರ್ಟ್ಸ್", "Short")) if i["short"] else (i["url"], clock(i["seconds"]) + words)
-    return (f'<li><a href="{to}"><img src="https://i.ytimg.com/vi/{i["id"]}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">'
-            f'<h3>{name_of(i)}</h3><p>{note}</p></a></li>')
+    words = say(" · ಸಾಹಿತ್ಯ ಸಹಿತ", " · With lyrics") if i["lyrics"] else ""
+    return (f'<li><a href="{i["url"]}"><img src="https://i.ytimg.com/vi/{i["id"]}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">'
+            f'<h3>{name_of(i)}</h3><p>{clock(i["seconds"])}{words}</p></a></li>')
 
 
 def cards(videos):
@@ -161,12 +160,6 @@ def cards(videos):
 
 def rows(videos, path):
     return '<ul class="songs">\n' + "\n".join(row(i, up(path)) for i in videos) + "\n</ul>"
-
-
-def short_cards(shorts):
-    return '<ul class="shorts">\n' + "\n".join(
-        f'<li><a href="https://www.youtube.com/shorts/{s["id"]}"><img src="https://i.ytimg.com/vi/{s["id"]}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy">'
-        f'<span>{name_of(s)}</span></a></li>' for s in shorts) + "\n</ul>"
 
 
 def door_of(cat, plan):
@@ -200,7 +193,7 @@ def contact(whatsapp="", email="plain", book=True):
             f'<a class="btn {email}" href="mailto:{EMAIL}?subject={quote(say("ಚಿಲುಮೆ ಪುಸ್ತಕ", "Chilume book") if book else "Chilume")}">{EMAIL}</a></div>')
 
 
-def home(cats, items, shorts, feat, plan):
+def home(cats, items, feat, plan):
     by = {i["id"]: i for i in items}
     top = next((by[f] for f in feat if by[f]["lyrics"]), by[feat[0]])
     rest = [by[f] for f in feat if f != top["id"]][:6]
@@ -239,10 +232,6 @@ def home(cats, items, shorts, feat, plan):
 <section class="band soft"><div class="in">
   <header class="head"><h2>{say("ಜನಪ್ರಿಯ ಹಾಡುಗಳು", "Popular songs")}</h2><a href="songs/">{say(f"ಎಲ್ಲಾ {len(items)} ನೋಡಿ", f"See all {len(items)}")}</a></header>
 {cards(rest)}
-</div></section>
-<section class="band" id="latest"><div class="in">
-  <header class="head"><h2>{say("ಶಾರ್ಟ್ಸ್", "Shorts")}</h2><a href="shorts/">{say(f"ಎಲ್ಲಾ {len(shorts)} ನೋಡಿ", f"See all {len(shorts)}")}</a></header>
-{short_cards([s for s in shorts if s["en"] != "Chilume Shorts"][:6])}
 </div></section>
 <section class="band soft"><div class="in two">
   <div><h2>{say("ಪುಸ್ತಕಗಳು", "Books")}</h2>
@@ -403,6 +392,8 @@ def lyrics_page(items):
 
 
 def moved(i):
+    """A page at an old address that sends people to song i, or to the home page."""
+    i = i or {"name": "ಚಿಲುಮೆ", "url": ""}
     to = SITE + i["url"]
     return f"""<!DOCTYPE html>
 <html lang="kn"><head><meta charset="utf-8"><title>{escape(i["name"])}</title>
@@ -457,19 +448,6 @@ def song(i, cats, items, plan):
     return page(path, title, about, main, image, extra, f"{door_of(i['cat'], plan)[0]}/")
 
 
-def shorts_pages(shorts, size=30):
-    last = -(-len(shorts) // size)
-    for n in range(1, last + 1):
-        path = "shorts/" if n == 1 else f"shorts/{n}/"
-        pages = "".join(f'<a class="chip" href="{up(path)}shorts/{"" if k == 1 else f"{k}/"}"{" aria-current=page" if k == n else ""}>{k}</a>' for k in range(1, last + 1))
-        main = f"""<section class="band"><div class="in"><h1>{say("ಶಾರ್ಟ್ಸ್", "Shorts")}</h1>
-<p>{say("ಚಿಕ್ಕ ವಿಡಿಯೋಗಳು. ಒತ್ತಿದರೆ YouTube ನಲ್ಲಿ ತೆರೆಯುತ್ತವೆ.", "Short videos. They open on YouTube.")}</p>
-{short_cards(shorts[(n - 1) * size:n * size])}
-<nav class="chips" aria-label="{say("ಪುಟಗಳು", "Pages")}">{pages}</nav></div></section>"""
-        yield path, page(path, say(f"ಚಿಲುಮೆ ಶಾರ್ಟ್ಸ್ {n} | Chilume Shorts", f"Chilume Shorts, page {n}"),
-                         say(f"ಚಿಲುಮೆ ಚಾನೆಲ್‌ನ ಶಾರ್ಟ್ಸ್ ವಿಡಿಯೋಗಳು, ಪುಟ {n}.", f"Short videos from the Chilume channel, page {n}."), main, here="shorts/")
-
-
 def search(cats, items):
     kinds = {c[0]: f"{c[1]} {c[2]}" for c in cats}
     return "[\n" + ",\n".join(json.dumps(
@@ -483,10 +461,9 @@ def make():
     cats, items, shorts, feat, plan = load()
     out, urls = {}, []
     for LANG in ("en", "kn"):
-        pages = {"": home(cats, items, shorts, feat, plan), "about/": about(), "books/": books(items, shorts), "songs/": songs_page(cats, items, plan), "sahitya/": lyrics_page(items),
+        pages = {"": home(cats, items, feat, plan), "about/": about(), "books/": books(items, shorts), "songs/": songs_page(cats, items, plan), "sahitya/": lyrics_page(items),
                  **{f"{d}/": hall_page(d, cats, items, plan) for d in ("shlokas", "stories")},
                  **{f"occasions/{o[0]}/": occasion_page(o, plan) for o in plan["occasions"]},
-                 **dict(shorts_pages(shorts)),
                  **{f"songs/{c[3]}/": section_page(c, cats, items, plan) for c in cats if in_section(c[0], items)},
                  **{i["url"]: song(i, cats, items, plan) for i in items}}
         base = say("", "en/")
@@ -497,7 +474,7 @@ def make():
     for old, vid in read_json("redirects.json").items():
         if f"{old}index.html" in out:
             sys.exit(f"redirects.json: {old} is a real page")
-        out[f"{old}index.html"] = moved(by[vid])
+        out[f"{old}index.html"] = moved(by[vid] if vid else None)
     out["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                           + "\n".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "\n</urlset>\n")
     return out, items, shorts
@@ -524,7 +501,7 @@ def main():
             (ROOT / p).unlink()
             if not any((ROOT / p).parent.iterdir()):
                 (ROOT / p).parent.rmdir()
-    print(f"{len(items)} song pages, {len(shorts)} Shorts, {sum(bool(i['lyrics']) for i in items)} with lyrics, {len(need)} still need lyrics.")
+    print(f"{len(items)} song pages, {len(shorts)} Shorts left off, {sum(bool(i['lyrics']) for i in items)} with lyrics, {len(need)} still need lyrics.")
 
 
 if __name__ == "__main__":

@@ -26,14 +26,13 @@ class Site(unittest.TestCase):
     def setUpClass(cls):
         cls.out, cls.items, cls.shorts = build.make()
 
-    def test_every_public_video_is_on_the_site(self):
-        shorts = "".join(t for p, t in self.out.items() if p.startswith("shorts/"))
+    def test_every_long_video_is_on_the_site_and_no_shorts_page(self):
         folders = {c[0]: c[3] for c in build.read_json("categories.json")}
         for i in self.items:
             self.assertIn(f'href="../../{i["url"]}"', self.out[f"songs/{folders[i['cat']]}/index.html"])
             self.assertIn(f"youtu.be/{i['id']}", self.out[f"{i['url']}index.html"])
-        for s in self.shorts:
-            self.assertIn(f"/shorts/{s['id']}", shorts)
+        self.assertEqual([u for p, u in self.out.items() if 'href="shorts/"' in u or 'class="shorts"' in u], [])
+        self.assertNotIn("shorts/", self.out["sitemap.xml"])
         self.assertEqual(len(self.items) + len(self.shorts), len(build.read_json("videos.json")))
 
     def test_links_inside_the_site_lead_somewhere(self):
