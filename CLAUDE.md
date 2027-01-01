@@ -3,7 +3,7 @@
 Public website for the Kannada channel Chilume, sung by Chandrakala J Ayli: https://aviatorarray.github.io/chilume/
 Goal: every public video of the channel is here, and every song has its lyrics.
 
-This repository is public. Keep out keys, private addresses, personal details and notes about the channel's income.
+This repository is public. Keep out keys, private addresses, personal details and notes about the channel's income. The one exception is the WhatsApp number and email in `tools/build.py`, which the owner gave for the site on 2027-01-01.
 
 ## How it works
 | Path | What |

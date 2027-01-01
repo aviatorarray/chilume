@@ -122,6 +122,7 @@ blockquote{margin:16px 0;font-size:21px;line-height:1.6;color:var(--kumkum)}
 .lead{font-size:clamp(20px,2.2vw,25px);line-height:1.5}
 .two ul{margin:0;padding-left:1.2em;line-height:2}
 .title .row{margin-top:18px}
+.row+.row,.row+p{margin-top:14px}
 .title p{margin:0}
 .title h1{margin:4px 0}
 .chips{margin-top:32px}

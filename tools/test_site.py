@@ -44,7 +44,7 @@ class Site(unittest.TestCase):
                 pages[path].feed(text)
         for path, page in pages.items():
             for link in page.links:
-                if re.match(r"https?:", link):
+                if re.match(r"https?:|mailto:", link):
                     continue
                 file, _, mark = link.partition("#")
                 target = (ROOT / path).parent.joinpath(file).resolve() if file else ROOT / path
@@ -71,6 +71,12 @@ class Site(unittest.TestCase):
         for i in self.items:
             if i["cat"] in plan["doors"][1][5] + plan["doors"][2][5]:
                 self.assertIn(f'href="../{i["url"]}"', halls)
+
+    def test_book_contact(self):
+        for p in ("index.html", "books/index.html", "about/index.html"):
+            for lang in ("", "en/"):
+                self.assertIn(f"https://wa.me/91{build.PHONE}?text=", self.out[lang + p])
+                self.assertIn(f"mailto:{build.EMAIL}", self.out[lang + p])
 
     def test_kannada_in_english_letters(self):
         self.assertEqual(roman_name("ಶ್ರೀ ವಿಶ್ವನಾಥ ಬಂದ"), "Sri Vishvanatha Banda")
