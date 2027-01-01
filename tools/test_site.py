@@ -63,6 +63,15 @@ class Site(unittest.TestCase):
             text = re.sub(r'<(\w+)[^>]*lang="kn"[^>]*>.*?</\1>', "", self.out[p])
             self.assertIsNone(re.search("[\u0C80-\u0CFF]+", text), p)
 
+    def test_layout_reaches_every_section(self):
+        plan = build.read_json("layout.json")
+        self.assertEqual(len(plan["days"]), 7)
+        self.assertEqual(sorted(c for d in plan["doors"] for c in d[5]), sorted(c[0] for c in build.read_json("categories.json")))
+        halls = self.out["shlokas/index.html"] + self.out["stories/index.html"]
+        for i in self.items:
+            if i["cat"] in plan["doors"][1][5] + plan["doors"][2][5]:
+                self.assertIn(f'href="../{i["url"]}"', halls)
+
     def test_kannada_in_english_letters(self):
         self.assertEqual(roman_name("ಶ್ರೀ ವಿಶ್ವನಾಥ ಬಂದ"), "Sri Vishvanatha Banda")
         self.assertEqual(roman_line("ಅಂಬಾ ಜ್ಞಾನ ೧"), "Amba jnana 1")
@@ -115,6 +124,7 @@ class Site(unittest.TestCase):
                                   input=json.dumps({"hook_event_name": event, "tool_input": {"file_path": str(ROOT / path)}})).returncode
         self.assertEqual(run("PreToolUse", "songs/karpuraarati/index.html"), 2)
         self.assertEqual(run("PreToolUse", "en/index.html"), 2)
+        self.assertEqual(run("PreToolUse", "books/index.html"), 2)
         self.assertEqual(run("PreToolUse", "lyrics/abc.txt"), 0)
         self.assertEqual(run("PostToolUse", "README.md"), 0)
 

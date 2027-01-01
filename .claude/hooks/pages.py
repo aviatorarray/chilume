@@ -10,7 +10,7 @@ except (KeyError, ValueError):
     sys.exit(0)
 
 if event["hook_event_name"] == "PreToolUse":
-    if path in ("index.html", "sitemap.xml") or path.startswith(("songs/", "shorts/", "sahitya/", "about/", "en/")):
+    if path in ("index.html", "sitemap.xml") or path.startswith(("songs/", "shorts/", "sahitya/", "about/", "en/", "shlokas/", "stories/", "occasions/", "books/")):
         print(f"{path} is built by tools/build.py. Change data/, lyrics/ or tools/build.py instead.", file=sys.stderr)
         sys.exit(2)
 elif path.startswith(("data/", "lyrics/")) or path in ("tools/build.py", "tools/names.py"):

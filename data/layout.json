@@ -1,0 +1,30 @@
+{
+  "doors": [
+    ["songs", "ಹಾಡುಗಳು", "Songs", "ಭಕ್ತಿಗೀತೆ, ಜಾನಪದ, ಸೀಮಂತ ಮತ್ತು ಮದುವೆ ಪದಗಳು", "Devotional, folk, baby shower and wedding songs", ["SH", "DV", "LS", "GN", "VR", "BK", "FK", "SB", "TV", "BH"]],
+    ["shlokas", "ಶ್ಲೋಕ ಮತ್ತು ಮಂತ್ರ", "Shlokas and mantras", "ಸ್ತೋತ್ರ, ಜಪ ಮತ್ತು ಸಹಸ್ರನಾಮ ಕಲಿಕೆ", "Stotras, japa and sahasranama lessons", ["ST", "LL"]],
+    ["stories", "ಕಥೆ ಮತ್ತು ಮಾತು", "Stories and talks", "ಕಥೆ, ಒಳ್ಳೆಯ ಮಾತು ಮತ್ತು ಮಕ್ಕಳ ವಿಡಿಯೋಗಳು", "Stories, good words and videos for children", ["CH", "SP"]]
+  ],
+  "shlokas": [
+    ["ಶಿವ", "Shiva", ["TD7qjioK33c", "_gzcg1KzJVY", "_uwqVHJowvI", "ebDHHUwoY8E", "CdBSC6EO5DI", "jzE9yiB3db8", "W5QvLZ-GjLA", "WpQ5ZREQb2M", "Ce86KAhBXKY", "ICsSEDkTDVc", "5E3qFcn5IUI"]],
+    ["ದೇವಿ", "Devi", ["LoPF99NCVhQ", "XfT7wC9QRXI", "rOtNGpH3Gco", "zIz2LCmhDj8", "DkM7GxSnhFs", "42ytfGpwjzs", "D7WmB9Z3xr8", "TZCcfYJhFmg", "xHIAAxM6GDI"]],
+    ["ಲಕ್ಷ್ಮೀ, ಶಾರದೆ, ತುಳಸಿ", "Lakshmi, Sharada and Tulasi", ["zgNhPsu6ZnY", "vo4kJ39wEJE", "dpebP0qlD34", "7rpIm0EvLWg", "5RyjnhwusSU", "EisPq1k9hqU"]],
+    ["ಗಣೇಶ ಮತ್ತು ಸುಬ್ರಹ್ಮಣ್ಯ", "Ganesha and Subrahmanya", ["-tMm3A5IJu4", "hom1tdr7yN4", "DNbEUw7VPX8"]],
+    ["ವಿಷ್ಣು, ರಾಮ, ಹನುಮಂತ", "Vishnu, Rama and Hanuman", ["7tQYwtKoPFI", "S-CwKCMxlL4", "ymdDHQllpn8", "JZbsxF9sZxE", "1DCWogtAyiY", "n-cZIV2MKJA"]]
+  ],
+  "occasions": [
+    ["baby-shower", "ಸೀಮಂತ ಮತ್ತು ಬಯಕೆ", "Baby shower", ["eVYIE-dnlpI", "WzJibhVmIWQ", "xM_ZUwLEa4I", "Xkx7ReyR2VY"]],
+    ["lullaby", "ನಾಮಕರಣ ಮತ್ತು ಜೋಗುಳ", "Naming and lullabies", ["rsZtFnJGn-A", "kkdlemsJfyk", "5dFihwrfGxI", "OJw0wKW00mY", "__gEV3UPSHY", "7GbwOoaTmN0", "p4Gp94nIdlE", "5hwt0N_ePyg", "f0MysAyYMQw"]],
+    ["wedding", "ಮದುವೆ ಮತ್ತು ಶುಭ ಕಾರ್ಯ", "Weddings and good occasions", ["rdtZLTb5sZ0", "Wmf_lAa1IUc", "Xkx7ReyR2VY", "6dd-U-AMnAY"]],
+    ["arati", "ಆರತಿ", "Arati", ["IlGfhMA9OcE", "9ZF1uRB5sq8", "Q0dzvL0emnU", "V2HIITELa88", "0aulBvOIzL0", "e4T1ZhjYtoo", "ryA9vzgp70w", "5zDExGaNHD8", "FFBLZbJGbUA", "bYLYkPcju0k", "esribXYF2xU", "YOvzEK6MQ5w", "yn5c0W1q7f4", "AVyaVWUgdKk", "j3K0TcSCLLY", "XG0mh4o5hpo", "cuvXwOGPqFo", "kuPcpU-gL9s", "TYujLFFmnBU", "n9KUkwcjG0o"]],
+    ["festivals", "ಹಬ್ಬಗಳು", "Festivals", ["64VAw4fwM8I", "vnaj-yp8rVc", "3ba3xzmDmWY", "3-Zz5NfKoro", "XZfTyl76pec", "FmI8XSiEK9Y", "ix-lLzeruqg", "0I5Wy8Qqx1I", "J-7-6iNQFM8", "6Qqa8yNf1bk", "TYujLFFmnBU", "1DCWogtAyiY"]]
+  ],
+  "days": [
+    ["ಭಾನುವಾರ: ಸೂರ್ಯ ಮತ್ತು ಗ್ರಹಗಳು", "Sunday: Surya and the planets", ["ibm0s39pwSA", "bMsgh5dJzA0"]],
+    ["ಸೋಮವಾರ: ಶಿವ", "Monday: Shiva", ["TD7qjioK33c", "_uwqVHJowvI", "3ba3xzmDmWY", "8rKdWntAqyU"]],
+    ["ಮಂಗಳವಾರ: ದೇವಿ", "Tuesday: Devi", ["DkM7GxSnhFs", "hxERuxBgPVM", "XZfTyl76pec", "R2EJl7LnieA"]],
+    ["ಬುಧವಾರ: ವಿಷ್ಣು ಮತ್ತು ವಿಠ್ಠಲ", "Wednesday: Vishnu and Vitthala", ["JZbsxF9sZxE", "spF0--Pht3E", "D_1moiNZT6Q", "2oD7SrgR3rA"]],
+    ["ಗುರುವಾರ: ಗುರುಗಳು", "Thursday: the gurus", ["bk6Qgzf5eiI", "F-YKrngeN00", "7C-bbnqFOOw", "qXwq63iZ-lU"]],
+    ["ಶುಕ್ರವಾರ: ಲಕ್ಷ್ಮೀ", "Friday: Lakshmi", ["VmIXsnAcJZU", "zgNhPsu6ZnY", "dpebP0qlD34", "r_yrNLGAxrw"]],
+    ["ಶನಿವಾರ: ಹನುಮಂತ ಮತ್ತು ವೆಂಕಟೇಶ್ವರ", "Saturday: Hanuman and Venkateshwara", ["7tQYwtKoPFI", "S-CwKCMxlL4", "1DCWogtAyiY", "F-yTZ8brLfU"]]
+  ]
+}
