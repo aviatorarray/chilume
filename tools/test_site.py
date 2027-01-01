@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import build, names, sync
+from roman import roman_line, roman_name
 
 ROOT = build.ROOT
 
@@ -26,10 +27,11 @@ class Site(unittest.TestCase):
         cls.out, cls.items, cls.shorts = build.make()
 
     def test_every_public_video_is_on_the_site(self):
-        home, shorts = self.out["index.html"], self.out["shorts/index.html"]
+        shorts = "".join(t for p, t in self.out.items() if p.startswith("shorts/"))
+        folders = {c[0]: c[3] for c in build.read_json("categories.json")}
         for i in self.items:
-            self.assertIn(f'href="songs/{i["slug"]}/"', home)
-            self.assertIn(f"youtu.be/{i['id']}", self.out[f"songs/{i['slug']}/index.html"])
+            self.assertIn(f'href="../../{i["url"]}"', self.out[f"songs/{folders[i['cat']]}/index.html"])
+            self.assertIn(f"youtu.be/{i['id']}", self.out[f"{i['url']}index.html"])
         for s in self.shorts:
             self.assertIn(f"/shorts/{s['id']}", shorts)
         self.assertEqual(len(self.items) + len(self.shorts), len(build.read_json("videos.json")))
@@ -53,8 +55,26 @@ class Site(unittest.TestCase):
                 if mark:
                     self.assertIn(mark, pages[rel].ids, f"{path}: {link}")
 
+    def test_every_page_has_both_languages(self):
+        real = {p for p, t in self.out.items() if p.endswith(".html") and 'http-equiv="refresh"' not in t}
+        english = {p for p in real if p.startswith("en/")}
+        self.assertEqual({p[3:] for p in english}, real - english)
+        for p in english:
+            text = re.sub(r'<(\w+)[^>]*lang="kn"[^>]*>.*?</\1>', "", self.out[p])
+            self.assertIsNone(re.search("[\u0C80-\u0CFF]+", text), p)
+
+    def test_kannada_in_english_letters(self):
+        self.assertEqual(roman_name("ಶ್ರೀ ವಿಶ್ವನಾಥ ಬಂದ"), "Sri Vishvanatha Banda")
+        self.assertEqual(roman_line("ಅಂಬಾ ಜ್ಞಾನ ೧"), "Amba jnana 1")
+
     def test_old_address_still_works(self):
-        self.assertIn("songs/karpuraarati/index.html", self.out)
+        self.assertIn("url=https://aviatorarray.github.io/chilume/songs/shiva/karpuraarati/", self.out["songs/karpuraarati/index.html"])
+
+    def test_search_finds_every_song(self):
+        rows = json.loads(self.out["songs/search.json"])
+        self.assertEqual(len(rows), len(self.items))
+        for r in rows:
+            self.assertIn(f"songs/{r[1]}index.html", self.out)
 
     def test_no_autoplay_and_no_ai_line(self):
         for path, text in self.out.items():
@@ -94,6 +114,7 @@ class Site(unittest.TestCase):
             return subprocess.run([sys.executable, str(ROOT / ".claude/hooks/pages.py")], capture_output=True, text=True, encoding="utf-8",
                                   input=json.dumps({"hook_event_name": event, "tool_input": {"file_path": str(ROOT / path)}})).returncode
         self.assertEqual(run("PreToolUse", "songs/karpuraarati/index.html"), 2)
+        self.assertEqual(run("PreToolUse", "en/index.html"), 2)
         self.assertEqual(run("PreToolUse", "lyrics/abc.txt"), 0)
         self.assertEqual(run("PostToolUse", "README.md"), 0)
 

@@ -9,11 +9,12 @@ This repository is public. Keep out keys, private addresses, personal details an
 | Path | What |
 |---|---|
 | `data/videos.json` | Every public video. Written by `tools/sync.py` only |
-| `data/songs.json` | Our tidy name and category (`cat`) per video; `slug` sets the page address |
-| `data/categories.json`, `data/featured.json` | Sections in order; the popular songs on top |
+| `data/songs.json` | Our tidy name and category (`cat`) per video; `slug` sets the last part of the page address |
+| `data/categories.json`, `data/featured.json` | Sections in order, each with its folder name; the popular songs on the home page: the first one with lyrics gets the large player |
 | `lyrics/<video id>.txt` | The words. First line `source: ...`, blank line, then verses, each with an optional `[ಪ]` or `[1]` line |
-| `tools/build.py` | Writes `index.html`, `songs/`, `shorts/`, `sitemap.xml`. Never edit those by hand |
-| `assets/` | Style, search script, font, portrait |
+| `tools/build.py` | Writes `index.html`, `songs/`, `sahitya/`, `shorts/`, `about/`, `en/`, `sitemap.xml`. Never edit those by hand |
+| `data/redirects.json` | Old page address to video id, for pages that moved |
+| `assets/` | Style, search script, font, the two portraits (`singer.webp`, `namaste.webp`) and the logo |
 
 - Build: `python tools/build.py`. Songs without lyrics: `python tools/build.py --missing`.
 - Check: `python tools/build.py --check` and `python tools/test_site.py`. Only Python's standard library is used.
@@ -24,7 +25,10 @@ This repository is public. Keep out keys, private addresses, personal details an
 - Songs by modern writers need the writer's permission before the words go up, even if the words are in the video's description. Traditional, folk and old songs are fine.
 - Player: the standard click-to-play YouTube embed. No autoplay and no script that starts it.
 - Write the singer as ಚಂದ್ರಕಲಾ ಜೆ ಐಲಿ / Chandrakala J Ayli. Never write that pictures were made with AI.
-- Page addresses are permanent. Do not change a `slug` that is live.
+- Two languages: Kannada at the main address, English under `en/` with the same paths. Both come from the same templates: every text on a page is `say(kannada, english)`.
+- English song names come from `en` in `data/songs.json`; without it `tools/roman.py` spells the Kannada name in English letters. Lyrics in English letters are made the same way, never typed.
+- One folder per section: `songs/<section>/<song>/`. Keep pages short: a long list gets split, not added to the home page.
+- Page addresses are permanent. Changing a live song's `slug` or `cat` moves its page, so add the old address to `data/redirects.json`.
 - Work on a branch. Open a pull request after the owner has checked the page. The owner merges, and merging publishes the site.
 
 ## Decisions

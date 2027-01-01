@@ -1,19 +1,20 @@
-"""Build every page of the songbook from data/ and lyrics/.
+"""Build every page of the songbook from data/ and lyrics/, in Kannada and, under en/, in English.
 
 python tools/build.py            write the pages
 python tools/build.py --check    change nothing; fail if the pages or the data are wrong
 python tools/build.py --missing  list the songs that still need lyrics
 """
-import json, re, shutil, sys
+import json, re, sys
 from html import escape
 from pathlib import Path
 
 import names
+from roman import roman, roman_line, roman_name
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://aviatorarray.github.io/chilume/"
 CHANNEL = "https://www.youtube.com/@chilumeKannada"
-SINGER = "ಚಂದ್ರಕಲಾ ಜೆ ಐಲಿ"
+LANG = "kn"  # the language being written; make() sets it
 TALK = {"SP", "CH", "LL"}  # not songs: never listed as needing lyrics
 
 
@@ -37,24 +38,25 @@ def read_lyrics(path):
 
 def load():
     cats, songs, feat = read_json("categories.json"), read_json("songs.json"), read_json("featured.json")
-    codes, items, shorts = {c[0] for c in cats}, [], []
+    folders, items, shorts = {c[0]: c[3] for c in cats}, [], []
     for v in read_json("videos.json"):
         own = songs.get(v["id"], {})
         if v["short"]:
-            shorts.append({**v, "name": own.get("name") or names.short_name(v["title"])})
+            shorts.append({**v, "name": (name := own.get("name") or names.short_name(v["title"])),
+                           "en": own.get("en") or ("Chilume Shorts" if name == "ಚಿಲುಮೆ ಶಾರ್ಟ್ಸ್" else roman_name(name))})
             continue
         name = own.get("name") or names.kannada_name(v["title"]) or v["title"]
         cat = own.get("cat") or names.category(v["title"])
-        if cat not in codes:
+        if cat not in folders:
             sys.exit(f"{v['id']}: unknown category {cat}")
         words = ROOT / "lyrics" / f"{v['id']}.txt"
-        items.append({**v, "name": name, "cat": cat, "slug": own.get("slug", v["id"]),
+        items.append({**v, "name": name, "en": own.get("en") or roman_name(name), "cat": cat, "url": f"songs/{folders[cat]}/{own.get('slug', v['id'])}/",
                       "lyrics": read_lyrics(words) if words.exists() else None})
     ids = {i["id"] for i in items}
     for f in (ROOT / "lyrics").glob("*.txt"):
         if f.stem not in ids:
             sys.exit(f"lyrics/{f.name}: no public long video has this id")
-    if len({i["slug"].lower() for i in items}) != len(items):
+    if len({i["url"].lower() for i in items}) != len(items):
         sys.exit("Two songs have the same page address")
     return cats, items, shorts, [f for f in feat if f in ids]
 
@@ -64,138 +66,317 @@ def clock(s):
     return f"{h}:{m:02}:{s:02}" if h else f"{m}:{s:02}"
 
 
-def page(up, path, title, about, main, image=SITE + "assets/chilume.jpg", extra="", here=""):
-    def link(to, text):
-        return f'<a href="{up + to or "./"}"{" aria-current=page" if here == to else ""}>{text}</a>'
-    t, a = escape(title), escape(about)
+def say(kn, en):
+    return en if LANG == "en" else kn
+
+
+def singer():
+    return say("ಚಂದ್ರಕಲಾ ಜೆ ಐಲಿ", "Chandrakala J Ayli")
+
+
+def name_of(i):
+    return escape(say(i["name"], i["en"]))
+
+
+def kind(cat):
+    return say(cat[1], cat[2])
+
+
+def up(path):
+    return "../" * path.count("/")
+
+
+def assets(path):
+    return up(path) + say("", "../") + "assets/"
+
+
+def page(path, title, about, main, image=SITE + "assets/chilume.jpg", extra="", here=None):
+    top, t, a = up(path), escape(title), escape(about)
+    menu = [("", "ಮುಖಪುಟ", "Home"), ("songs/", "ಹಾಡುಗಳು", "Songs"), ("sahitya/", "ಸಾಹಿತ್ಯ", "Lyrics"),
+            ("shorts/", "ಶಾರ್ಟ್ಸ್", "Shorts"), ("about/", "ಪರಿಚಯ", "About")]
+
+    def link(to, kn, en, mark=True):
+        now = f' aria-current="{"page" if path == to else "true"}"' if mark and here == to else ""
+        return f'<a href="{top + to or "./"}"{now}>{say(kn, en)}</a>'
+    swap = (f'<a class="swap" lang="{say("en", "kn")}" hreflang="{say("en", "kn")}" '
+            f'href="{say(top + "en/", top + "../") + path}">{say("English", "ಕನ್ನಡ")}</a>')
     return f"""<!DOCTYPE html>
-<html lang="kn">
+<html lang="{LANG}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{t}</title>
 <meta name="description" content="{a}">
-<link rel="canonical" href="{SITE}{path}">
+<link rel="canonical" href="{SITE}{say("", "en/")}{path}">
+<link rel="alternate" hreflang="kn" href="{SITE}{path}">
+<link rel="alternate" hreflang="en" href="{SITE}en/{path}">
 <meta property="og:title" content="{t}">
 <meta property="og:description" content="{a}">
-<meta property="og:url" content="{SITE}{path}">
+<meta property="og:url" content="{SITE}{say("", "en/")}{path}">
 <meta property="og:image" content="{image}">
 <meta name="theme-color" content="#140b05">
-<link rel="icon" href="{up}assets/chilume.jpg">
-<link rel="stylesheet" href="{up}assets/site.css">
+<link rel="icon" href="{assets(path)}chilume.jpg">
+<link rel="stylesheet" href="{assets(path)}site.css">
 {extra}</head>
 <body>
-<div class="band night top"><nav class="in"><a class="brand" href="{up or './'}">ಚಿಲುಮೆ</a><span>{link('', 'ಹಾಡುಗಳು')}{link('shorts/', 'ಶಾರ್ಟ್ಸ್')}<a href="{CHANNEL}">YouTube</a></span></nav></div>
+<div class="band night top"><nav class="in"><a class="brand" href="{top or './'}">{say("ಚಿಲುಮೆ", "Chilume")}</a><span>{"".join(link(*m) for m in menu)}</span>{swap}</nav></div>
 <main>
 {main}
 </main>
-<footer class="band night"><div class="in">
-  <p>ಚಿಲುಮೆ {SINGER}, ಗಂಗಾವತಿ</p>
-  <p lang="en">Songs by Chilume Chandrakala J Ayli. <a href="{CHANNEL}">Chilume on YouTube</a></p>
+<footer class="band night"><div class="in foot">
+  <div><p class="name">{say("ಚಿಲುಮೆ", "Chilume")}</p>
+    <p>{singer()}, {say("ಗಂಗಾವತಿ", "Gangavathi")}</p></div>
+  <nav aria-label="{say("ಪುಟಗಳು", "Pages")}">{"".join(link(*m, mark=False) for m in menu)}<a href="{CHANNEL}">YouTube</a></nav>
 </div></footer>
-<script src="{up}assets/site.js"></script>
+<script src="{assets(path)}site.js"></script>
 </body>
 </html>
 """
 
 
-def row(i, up, en=""):
-    tag = '<em>ಸಾಹಿತ್ಯ ಸಹಿತ</em>' if i["lyrics"] else ""
-    find = escape(f"{i['name']} {i['title']} {en}".lower())
-    return (f'<li data-cat="{i["cat"]}" data-find="{find}"{" data-words" if i["lyrics"] else ""}><a href="{up}songs/{i["slug"]}/">'
+def row(i, top):
+    tag = f'<em>{say("ಸಾಹಿತ್ಯ ಸಹಿತ", "With lyrics")}</em>' if i["lyrics"] else ""
+    return (f'<li><a href="{top}{i["url"]}">'
             f'<img src="https://i.ytimg.com/vi/{i["id"]}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">'
-            f'<span>{escape(i["name"])}<small>{clock(i["seconds"])} {tag}</small></span></a></li>')
+            f'<span>{name_of(i)}<small>{clock(i["seconds"])} {tag}</small></span></a></li>')
 
 
-def home(cats, items, shorts, feat):
+def card(i):
+    words = say(" · ಸಾಹಿತ್ಯ ಸಹಿತ", " · With lyrics") if i["lyrics"] else ""
+    return (f'<li><a href="{i["url"]}"><img src="https://i.ytimg.com/vi/{i["id"]}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">'
+            f'<h3>{name_of(i)}</h3><p>{clock(i["seconds"])}{words}</p></a></li>')
+
+
+def player(i):
+    return (f'<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/{i["id"]}" title="{name_of(i)}" loading="lazy" '
+            'referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>')
+
+
+def portrait(path):
+    alt = say(f"ಕೈಮುಗಿದು ನಮಸ್ಕರಿಸುತ್ತಿರುವ {singer()}", f"{singer()} with folded hands")
+    return f'<img src="{assets(path)}namaste.webp" alt="{alt}" width="416" height="334">'
+
+
+def subscribe(style):
+    return f'<a class="btn {style}" href="{CHANNEL}?sub_confirmation=1">{say("Subscribe ಮಾಡಿ", "Subscribe")}</a>'
+
+
+def home(items, shorts, feat):
     by = {i["id"]: i for i in items}
-    groups, chips = [], []
-    for code, kn, en in cats:
-        mine = sorted((i for i in items if i["cat"] == code), key=lambda i: i["lyrics"] is None)
-        if not mine:
-            continue
-        chips.append(f'<a class="chip" href="#{code}">{kn} <small>{len(mine)}</small></a>')
-        groups.append(f'<section class="group" id="{code}"><h2>{kn}</h2>\n<p lang="en">{en}</p>\n<ul class="songs">\n'
-                      + "\n".join(row(i, "", f"{kn} {en}") for i in mine) + "\n</ul></section>")
-    main = f"""<section class="band night hero"><div class="in">
-  <div><h1>ಹಾಡು ಕೇಳಿ, ಸಾಹಿತ್ಯ ನೋಡಿ, ಕಲಿತು ಹಾಡಿ</h1>
-    <p>{SINGER} ಅವರ ಕನ್ನಡ ಭಕ್ತಿಗೀತೆ ಮತ್ತು ಜಾನಪದ ಹಾಡುಗಳು.</p>
-    <p lang="en">Kannada devotional and folk songs to listen to and sing along.</p></div>
-  <img class="portrait" src="assets/chilume.jpg" alt="ಚಿಲುಮೆ {SINGER}" width="600" height="600">
+    top = next((by[f] for f in feat if by[f]["lyrics"]), by[feat[0]])
+    rest = [by[f] for f in feat if f != top["id"]][:6]
+    line = top["lyrics"][0][1][0] if top["lyrics"] else ""
+    main = f"""<section class="stage"><div class="in">
+  <div class="say">
+    <h1>{singer()}</h1>
+    <p class="lead">{say("ಕನ್ನಡ ಭಕ್ತಿಗೀತೆ, ಜಾನಪದ ಹಾಡು ಮತ್ತು ಸ್ತೋತ್ರಗಳ ಗಾಯನ", "Singer of Kannada devotional songs, folk songs and stotras")}</p>
+    <p>{say("ಗಂಗಾವತಿ, ಕರ್ನಾಟಕ", "Gangavathi, Karnataka")}</p>
+    <div class="row"><a class="btn" href="songs/">{say("ಹಾಡುಗಳನ್ನು ಕೇಳಿ", "Listen to the songs")}</a><a class="btn line" href="{CHANNEL}">{say("YouTube ಚಾನೆಲ್", "YouTube channel")}</a></div>
+  </div>
+  <img src="{assets("")}singer.webp" alt="{say(f"ಮೈಕ್ ಹಿಡಿದು ಹಾಡುತ್ತಿರುವ {singer()}", f"{singer()} singing into a microphone")}" width="630" height="560">
 </div></section>
-<section class="band" id="list"><div class="in">
-  <div class="find" hidden><label for="q">ಹಾಡು ಹುಡುಕಿ <span lang="en">(Kannada or English)</span></label>
-    <input id="q" type="search" autocomplete="off" placeholder="ಶಿವ, ಜೋಗುಳ, lakshmi">
-    <label class="tick"><input id="words" type="checkbox"> ಸಾಹಿತ್ಯ ಇರುವ ಹಾಡುಗಳು ಮಾತ್ರ</label>
-    <p id="count" role="status"></p></div>
-  <nav class="chips" aria-label="ವಿಭಾಗಗಳು">{''.join(chips)}<a class="chip" href="shorts/">ಶಾರ್ಟ್ಸ್ <small>{len(shorts)}</small></a></nav>
-  <section class="group" id="popular"><h2>ಜನಪ್ರಿಯ ಹಾಡುಗಳು</h2>
-<ul class="songs">
-{chr(10).join(row(by[f], "") for f in feat)}
-</ul></section>
-{chr(10).join(groups)}
+<section class="band facts"><dl class="in">
+  <div><dt>{say("ಹಾಡು ಮತ್ತು ವಿಡಿಯೋಗಳು", "Songs and videos")}</dt><dd>{len(items)}</dd></div>
+  <div><dt>{say("ಶಾರ್ಟ್ಸ್", "Shorts")}</dt><dd>{len(shorts)}</dd></div>
+  <div><dt>{say("ವಿಭಾಗಗಳು", "Sections")}</dt><dd>{len({i["cat"] for i in items})}</dd></div>
+  <div><dt>{say("YouTube ನಲ್ಲಿ ಆರಂಭ", "On YouTube since")}</dt><dd>2022</dd></div>
+</dl></section>
+<section class="band"><div class="in feature">
+  {player(top)}
+  <div><h2>{name_of(top)}</h2>
+    <blockquote>{escape(say(line, roman_line(line)))}</blockquote>
+    <p>{say("ವಿಡಿಯೋ ನೋಡುತ್ತಾ ಪೂರ್ಣ ಸಾಹಿತ್ಯ ಓದಿ, ಜೊತೆಗೆ ಹಾಡಿ.", "Watch the video, read the full lyrics and sing along.")}</p>
+    <a class="btn" href="{top["url"]}">{say("ಸಾಹಿತ್ಯ ನೋಡಿ", "See the lyrics")}</a></div>
+</div></section>
+<section class="band soft"><div class="in">
+  <header class="head"><h2>{say("ಜನಪ್ರಿಯ ಹಾಡುಗಳು", "Popular songs")}</h2><a href="songs/">{say(f"ಎಲ್ಲಾ {len(items)} ನೋಡಿ", f"See all {len(items)}")}</a></header>
+  <ul class="cards">
+{chr(10).join(card(i) for i in rest)}
+  </ul>
+</div></section>
+<section class="band silk"><div class="in about">
+  {portrait("")}
+  <div><h2>{say("ಪರಿಚಯ", "About")}</h2>
+    <p class="lead">{say("ಅಜ್ಜಿ ಹಾಡಿದ ಸಾಂಪ್ರದಾಯಿಕ ಹಾಡುಗಳನ್ನು ಸರಳವಾಗಿ ಕಲಿಯಲು ಚಿಲುಮೆ.", "Chilume is a simple way to learn the traditional songs her grandmother sang.")}</p>
+    <div class="row"><a class="btn pale" href="about/">{say("ಇನ್ನಷ್ಟು ಓದಿ", "Read more")}</a>{subscribe("line")}</div></div>
 </div></section>"""
-    return page("", "", "ಚಿಲುಮೆ ಹಾಡುಗಳು | Chilume Kannada songs with lyrics",
-                f"{SINGER} ಅವರ ಕನ್ನಡ ಭಕ್ತಿಗೀತೆ, ಜಾನಪದ ಹಾಡು ಮತ್ತು ಸ್ತೋತ್ರಗಳು: {len(items)} ವಿಡಿಯೋಗಳು.", main)
+    return page("", say(f"{singer()} | Chilume Kannada devotional and folk songs", f"{singer()} | Kannada devotional and folk songs | Chilume"),
+                say(f"{singer()} ಅವರ ಕನ್ನಡ ಭಕ್ತಿಗೀತೆ, ಜಾನಪದ ಹಾಡು ಮತ್ತು ಸ್ತೋತ್ರಗಳು: {len(items)} ವಿಡಿಯೋಗಳು, ಸಾಹಿತ್ಯ ಮತ್ತು ಪರಿಚಯ.",
+                    f"Kannada devotional songs, folk songs and stotras by {singer()}: {len(items)} videos, with lyrics in English letters."), main, here="")
+
+
+def about():
+    main = f"""<section class="band silk"><div class="in about">
+  {portrait("about/")}
+  <div><h1>{singer()}</h1>
+    <p class="lead">{say("ಗಂಗಾವತಿ, ಕರ್ನಾಟಕ", "Gangavathi, Karnataka")}</p></div>
+</div></section>
+<section class="band"><div class="in two">
+  <div><h2>{say("ಚಿಲುಮೆ ಬಗ್ಗೆ", "About Chilume")}</h2>
+    <p>{say(f"ಹಾಡುಗಳನ್ನು ಸರಳವಾಗಿ ಕಲಿಯಲು ಬಯಸುವವರಿಗಾಗಿ ಚಿಲುಮೆ ಚಾನೆಲ್ ಇದೆ. ಅಜ್ಜಿ ಹಾಡಿದ ಸಾಂಪ್ರದಾಯಿಕ ಹಾಡುಗಳು, ಜಾನಪದ, ಭಕ್ತಿಗೀತೆ, ಭಾವಗೀತೆ ಮತ್ತು ಸಹಸ್ರನಾಮಗಳನ್ನು {singer()} ಇಲ್ಲಿ ಹಾಡಿ ಕಲಿಸುತ್ತಾರೆ.",
+           f"Chilume is for anyone who wants to learn traditional Kannada songs in a simple way. {singer()} sings and teaches the songs her grandmother sang, folk and devotional songs, bhavageethe and the sahasranamas.")}</p></div>
+  <div><h2>{say("ಪುಸ್ತಕ", "The book")}</h2>
+    <p>{say("ಅವರು ಸಂಗ್ರಹಿಸಿದ “ಹಾಡೊಂದು ನಾ ಹಾಡುವೆನು” ಪುಸ್ತಕದ ಹಾಡುಗಳೂ ಇಲ್ಲಿವೆ.", "The channel also has songs from “Hadondu Na Haduvenu”, the book she compiled.")}</p></div>
+</div></section>
+<section class="band soft"><div class="in">
+  <h2>{say("ಸಂಪರ್ಕ", "Contact")}</h2>
+  <p>{say("ಹೊಸ ಹಾಡುಗಳಿಗಾಗಿ ಚಾನೆಲ್‌ಗೆ Subscribe ಆಗಿ. ಸಂಪರ್ಕದ ವಿವರ YouTube ಚಾನೆಲ್ ಪುಟದಲ್ಲಿದೆ.", "Subscribe to the channel for new songs. Contact details are on the YouTube channel page.")}</p>
+  <div class="row">{subscribe("")}<a class="btn plain" href="{CHANNEL}/about">{say("ಸಂಪರ್ಕದ ವಿವರ", "Contact details")}</a></div>
+</div></section>"""
+    return page("about/", say(f"{singer()} ಪರಿಚಯ | About Chandrakala J Ayli", f"About {singer()} | Chilume"),
+                say(f"ಚಿಲುಮೆ ಚಾನೆಲ್ ಮತ್ತು {singer()} ಅವರ ಪರಿಚಯ.", f"About {singer()} and the Chilume channel."), main, here="about/")
+
+
+def in_section(code, items):
+    return sorted((i for i in items if i["cat"] == code), key=lambda i: i["lyrics"] is None)
+
+
+def sections(cats, items, top, skip=None):
+    return '<ul class="index">\n' + "\n".join(
+        f'<li><a href="{top}songs/{c[3]}/"><span>{kind(c)}</span><b>{len(in_section(c[0], items))}</b></a></li>'
+        for c in cats if c[0] != skip and in_section(c[0], items)) + "\n</ul>"
+
+
+def songs_page(cats, items):
+    main = f"""<section class="band"><div class="in">
+  <h1>{say("ಹಾಡುಗಳು", "Songs")}</h1>
+  <div class="find" hidden><label for="q">{say("ಹಾಡು ಹುಡುಕಿ (ಕನ್ನಡ ಅಥವಾ English)", "Find a song (Kannada or English)")}</label>
+    <input id="q" type="search" autocomplete="off" placeholder="{say("ಶಿವ, ಜೋಗುಳ, lakshmi", "shiva, lakshmi, arati")}">
+    <p id="count" role="status"></p></div>
+  <ul class="songs" id="found" hidden></ul>
+  <div id="sections"><h2>{say("ವಿಭಾಗಗಳು", "Sections")}</h2>
+{sections(cats, items, "../")}</div>
+</div></section>"""
+    return page("songs/", say("ಹಾಡುಗಳು | Chilume Kannada songs by section", "Kannada songs by section | Chilume"),
+                say(f"{singer()} ಅವರ {len(items)} ಕನ್ನಡ ಹಾಡು ಮತ್ತು ವಿಡಿಯೋಗಳು, ವಿಭಾಗವಾರು.", f"{len(items)} Kannada songs and videos by {singer()}, by section."), main, here="songs/")
+
+
+def section_page(cat, cats, items):
+    mine, path = in_section(cat[0], items), f"songs/{cat[3]}/"
+    main = f"""<section class="band silk title"><div class="in">
+  <p><a href="../">{say("ಹಾಡುಗಳು", "Songs")}</a></p>
+  <h1>{kind(cat)}</h1>
+</div></section>
+<section class="band"><div class="in"><ul class="songs">
+{chr(10).join(row(i, up(path)) for i in mine)}
+</ul></div></section>
+<section class="band soft"><div class="in"><h2>{say("ಇತರ ವಿಭಾಗಗಳು", "Other sections")}</h2>
+{sections(cats, items, up(path), cat[0])}
+</div></section>"""
+    return page(path, say(f"{cat[1]} | {cat[2]} | Chilume", f"{cat[2]} | Chilume"),
+                say(f"{singer()} ಅವರ {cat[1]}: {len(mine)} ವಿಡಿಯೋಗಳು.", f"{cat[2]}, by {singer()}: {len(mine)} videos."), main, here="songs/")
+
+
+def lyrics_page(items):
+    mine = [i for i in items if i["lyrics"]]
+    main = f"""<section class="band"><div class="in"><h1>{say("ಸಾಹಿತ್ಯ ಸಹಿತ ಹಾಡುಗಳು", "Songs with lyrics")}</h1>
+<p>{say("ಪೂರ್ಣ ಸಾಹಿತ್ಯ ಇರುವ ಹಾಡುಗಳು. ಓದುತ್ತಾ ಜೊತೆಗೆ ಹಾಡಿ.", "Songs with their full lyrics, written in English letters. Read and sing along.")}</p>
+<ul class="songs">
+{chr(10).join(row(i, "../") for i in mine)}
+</ul></div></section>"""
+    return page("sahitya/", say("ಸಾಹಿತ್ಯ ಸಹಿತ ಹಾಡುಗಳು | Kannada songs with lyrics | Chilume", "Kannada songs with lyrics in English | Chilume"),
+                say(f"{singer()} ಅವರ ಹಾಡುಗಳ ಪೂರ್ಣ ಸಾಹಿತ್ಯ ಕನ್ನಡದಲ್ಲಿ.", f"Full lyrics of Kannada songs by {singer()}, in English letters."), main, here="sahitya/")
+
+
+def moved(i):
+    to = SITE + i["url"]
+    return f"""<!DOCTYPE html>
+<html lang="kn"><head><meta charset="utf-8"><title>{escape(i["name"])}</title>
+<link rel="canonical" href="{to}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={to}"></head>
+<body><p><a href="{to}">{escape(i["name"])}</a></p></body></html>
+"""
 
 
 def song(i, cats, items):
-    kn, en = next((c[1], c[2]) for c in cats if c[0] == i["cat"])
+    cat = next(c for c in cats if c[0] == i["cat"])
     mates = [x for x in items if x["cat"] == i["cat"]]
     at = mates.index(i)
     more = (mates[at + 1:] + mates[:at])[:6]
-    name, vid = escape(i["name"]), i["id"]
+    name, vid, path = say(i["name"], i["en"]), i["id"], i["url"]
+    title_kn = say("", f'\n    <p lang="kn">{escape(i["name"])}</p>')
+    heading = say("ಸಾಹಿತ್ಯ", "Lyrics")
     if i["lyrics"]:
-        verses = "\n".join(f'  <div class="verse"><b>{escape(l)}</b><p>{"<br>".join(map(escape, v))}</p></div>' for l, v in i["lyrics"])
+        verses = "\n".join(f'  <div class="verse"><b>{escape(say(l, "P" if l == "ಪ" else roman(l)))}</b>'
+                           f'<p>{"<br>".join(escape(say(x, roman_line(x))) for x in v)}</p></div>' for l, v in i["lyrics"])
+        script = say("", f'\n  <p><a href="{up(path)}../{path}" hreflang="kn">Read these lyrics in Kannada script</a></p>')
         words = f"""<section class="band lyrics"><div class="in">
-  <header><h2>ಸಾಹಿತ್ಯ</h2>
-    <div class="row"><button class="btn plain" data-step="-3" aria-label="ಅಕ್ಷರ ಚಿಕ್ಕದು">ಅ−</button><button class="btn plain" data-step="3" aria-label="ಅಕ್ಷರ ದೊಡ್ಡದು">ಅ+</button></div>
+  <header><h2>{heading}</h2>
+    <div class="row"><button class="btn plain" data-step="-3" aria-label="{say("ಅಕ್ಷರ ಚಿಕ್ಕದು", "Smaller text")}">{say("ಅ", "A")}−</button><button class="btn plain" data-step="3" aria-label="{say("ಅಕ್ಷರ ದೊಡ್ಡದು", "Larger text")}">{say("ಅ", "A")}+</button></div>
   </header>
-{verses}
+{verses}{script}
 </div></section>
 """
     elif i["cat"] not in TALK:
-        words = '<section class="band lyrics"><div class="in"><h2>ಸಾಹಿತ್ಯ</h2><p>ಈ ಹಾಡಿನ ಸಾಹಿತ್ಯವನ್ನು ಇನ್ನೂ ಸೇರಿಸಿಲ್ಲ.</p></div></section>\n'
+        words = f'<section class="band lyrics"><div class="in"><h2>{heading}</h2><p>{say("ಈ ಹಾಡಿನ ಸಾಹಿತ್ಯವನ್ನು ಇನ್ನೂ ಸೇರಿಸಿಲ್ಲ.", "The lyrics of this song have not been added yet.")}</p></div></section>\n'
     else:
         words = ""
     main = f"""<section class="band night hero"><div class="in">
-  <div class="player">
-    <iframe src="https://www.youtube-nocookie.com/embed/{vid}" title="{name}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-  </div>
+  {player(i)}
   <div>
-    <h1>{name}</h1>
-    <p><a href="../../#{i['cat']}">{kn}</a></p>
-    <p>ಚಿಲುಮೆ {SINGER}</p>
-    <p lang="en">{en}, by Chandrakala J Ayli</p>
-    <div class="row"><a class="btn" href="https://youtu.be/{vid}">YouTube ನಲ್ಲಿ ನೋಡಿ</a><a class="btn line" id="share" href="https://wa.me/">WhatsApp ನಲ್ಲಿ ಕಳುಹಿಸಿ</a></div>
+    <h1>{escape(name)}</h1>{title_kn}
+    <p><a href="../">{kind(cat)}</a></p>
+    <p>{say(f"ಚಿಲುಮೆ {singer()}", f"Sung by {singer()}") if i["cat"] not in TALK else singer()}</p>
+    <div class="row"><a class="btn" href="https://youtu.be/{vid}">{say("YouTube ನಲ್ಲಿ ನೋಡಿ", "Watch on YouTube")}</a><a class="btn line" id="share" href="https://wa.me/">{say("WhatsApp ನಲ್ಲಿ ಕಳುಹಿಸಿ", "Share on WhatsApp")}</a></div>
   </div>
 </div></section>
-{words}<section class="band"><div class="in"><h2>ಇನ್ನಷ್ಟು: {kn}</h2>
+{words}<section class="band"><div class="in"><h2>{say("ಇನ್ನಷ್ಟು: ", "More: ")}{kind(cat)}</h2>
 <ul class="songs">
-{chr(10).join(row(x, "../../") for x in more)}
+{chr(10).join(row(x, up(path)) for x in more)}
 </ul></div></section>"""
-    title = f"{i['name']} {'ಸಾಹಿತ್ಯ ' if i['lyrics'] else ''}| {en} | Chilume"
-    about = f"{i['name']}: {'ವಿಡಿಯೋ ಮತ್ತು ಪೂರ್ಣ ಸಾಹಿತ್ಯ' if i['lyrics'] else 'ವಿಡಿಯೋ'}. {kn}. ಚಿಲುಮೆ {SINGER}."
+    title = say(f"{name} {'ಸಾಹಿತ್ಯ ' if i['lyrics'] else ''}| {cat[2]} | Chilume", f"{name} {'lyrics ' if i['lyrics'] else ''}| {cat[2]} | Chilume")
+    about = say(f"{name}: {'ವಿಡಿಯೋ ಮತ್ತು ಪೂರ್ಣ ಸಾಹಿತ್ಯ' if i['lyrics'] else 'ವಿಡಿಯೋ'}. {cat[1]}. ಚಿಲುಮೆ {singer()}.",
+                f"{name}: {'video and full lyrics in English letters' if i['lyrics'] else 'video'}. {cat[2]}. {singer()}, Chilume.")
     image = f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
     s = i["seconds"]
-    data = {"@context": "https://schema.org", "@type": "VideoObject", "name": i["name"], "description": about,
+    data = {"@context": "https://schema.org", "@type": "VideoObject", "name": name, "description": about,
             "thumbnailUrl": image, "uploadDate": i["date"], "duration": f"PT{s // 3600}H{s // 60 % 60}M{s % 60}S",
             "embedUrl": f"https://www.youtube.com/embed/{vid}"}
     extra = '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"
-    return page("../../", f"songs/{i['slug']}/", title, about, main, image, extra, "song")
+    return page(path, title, about, main, image, extra, "songs/")
 
 
-def shorts_page(shorts):
-    cards = "\n".join(f'<li><a href="https://www.youtube.com/shorts/{s["id"]}"><img src="https://i.ytimg.com/vi/{s["id"]}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span>{escape(s["name"])}</span></a></li>' for s in shorts)
-    return page("../", "shorts/", "ಚಿಲುಮೆ ಶಾರ್ಟ್ಸ್ | Chilume Shorts", f"ಚಿಲುಮೆ ಚಾನೆಲ್‌ನ {len(shorts)} ಶಾರ್ಟ್ಸ್ ವಿಡಿಯೋಗಳು.",
-                f'<section class="band"><div class="in"><h1>ಶಾರ್ಟ್ಸ್</h1>\n<p>ಚಿಕ್ಕ ವಿಡಿಯೋಗಳು. ಒತ್ತಿದರೆ YouTube ನಲ್ಲಿ ತೆರೆಯುತ್ತವೆ.</p>\n<ul class="shorts">\n{cards}\n</ul></div></section>', here="shorts/")
+def shorts_pages(shorts, size=30):
+    last = -(-len(shorts) // size)
+    for n in range(1, last + 1):
+        path = "shorts/" if n == 1 else f"shorts/{n}/"
+        cards = "\n".join(f'<li><a href="https://www.youtube.com/shorts/{s["id"]}"><img src="https://i.ytimg.com/vi/{s["id"]}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span>{name_of(s)}</span></a></li>' for s in shorts[(n - 1) * size:n * size])
+        pages = "".join(f'<a class="chip" href="{up(path)}shorts/{"" if k == 1 else f"{k}/"}"{" aria-current=page" if k == n else ""}>{k}</a>' for k in range(1, last + 1))
+        main = f"""<section class="band"><div class="in"><h1>{say("ಶಾರ್ಟ್ಸ್", "Shorts")}</h1>
+<p>{say("ಚಿಕ್ಕ ವಿಡಿಯೋಗಳು. ಒತ್ತಿದರೆ YouTube ನಲ್ಲಿ ತೆರೆಯುತ್ತವೆ.", "Short videos. They open on YouTube.")}</p>
+<ul class="shorts">
+{cards}
+</ul>
+<nav class="chips" aria-label="{say("ಪುಟಗಳು", "Pages")}">{pages}</nav></div></section>"""
+        yield path, page(path, say(f"ಚಿಲುಮೆ ಶಾರ್ಟ್ಸ್ {n} | Chilume Shorts", f"Chilume Shorts, page {n}"),
+                         say(f"ಚಿಲುಮೆ ಚಾನೆಲ್‌ನ ಶಾರ್ಟ್ಸ್ ವಿಡಿಯೋಗಳು, ಪುಟ {n}.", f"Short videos from the Chilume channel, page {n}."), main, here="shorts/")
+
+
+def search(cats, items):
+    kinds = {c[0]: f"{c[1]} {c[2]}" for c in cats}
+    return "[\n" + ",\n".join(json.dumps(
+        [say(i["name"], i["en"]), i["url"][len("songs/"):], i["id"], clock(i["seconds"]), int(bool(i["lyrics"])),
+         f"{i['name']} {i['en']} {roman(i['name'])} {i['title']} {kinds[i['cat']]}".lower()],
+        ensure_ascii=False) for i in items) + "\n]\n"
 
 
 def make():
+    global LANG
     cats, items, shorts, feat = load()
-    out = {"index.html": home(cats, items, shorts, feat), "shorts/index.html": shorts_page(shorts)}
-    out.update({f"songs/{i['slug']}/index.html": song(i, cats, items) for i in items})
-    urls = ["", "shorts/"] + [f"songs/{i['slug']}/" for i in items]
+    out, urls = {}, []
+    for LANG in ("en", "kn"):
+        pages = {"": home(items, shorts, feat), "about/": about(), "songs/": songs_page(cats, items), "sahitya/": lyrics_page(items),
+                 **dict(shorts_pages(shorts)),
+                 **{f"songs/{c[3]}/": section_page(c, cats, items) for c in cats if in_section(c[0], items)},
+                 **{i["url"]: song(i, cats, items) for i in items}}
+        base = say("", "en/")
+        out.update({f"{base}{p}index.html": text for p, text in pages.items()})
+        out[f"{base}songs/search.json"] = search(cats, items)
+        urls += [base + p for p in pages]
+    by = {i["id"]: i for i in items}
+    for old, vid in read_json("redirects.json").items():
+        if f"{old}index.html" in out:
+            sys.exit(f"redirects.json: {old} is a real page")
+        out[f"{old}index.html"] = moved(by[vid])
     out["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                           + "\n".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "\n</urlset>\n")
     return out, items, shorts
@@ -207,7 +388,8 @@ def main():
     need = [i for i in items if not i["lyrics"] and i["cat"] not in TALK]
     if "--missing" in sys.argv:
         print("\n".join(f"{i['id']}  {i['cat']}  {i['name']}" for i in need))
-    old = {p.relative_to(ROOT).as_posix() for p in (ROOT / "songs").glob("*/index.html")}
+    old = {p.relative_to(ROOT).as_posix() for d in ("songs", "shorts", "about", "sahitya", "en")
+           for p in (ROOT / d).rglob("index.html")}
     stale = old - out.keys()
     if "--check" in sys.argv:
         wrong = [p for p, t in out.items() if not (ROOT / p).exists() or (ROOT / p).read_text(encoding="utf-8") != t]
@@ -218,7 +400,9 @@ def main():
             (ROOT / p).parent.mkdir(parents=True, exist_ok=True)
             (ROOT / p).write_text(t, encoding="utf-8", newline="\n")
         for p in stale:
-            shutil.rmtree((ROOT / p).parent)
+            (ROOT / p).unlink()
+            if not any((ROOT / p).parent.iterdir()):
+                (ROOT / p).parent.rmdir()
     print(f"{len(items)} song pages, {len(shorts)} Shorts, {sum(bool(i['lyrics']) for i in items)} with lyrics, {len(need)} still need lyrics.")
 
 
