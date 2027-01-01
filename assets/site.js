@@ -1,20 +1,3 @@
-// The YouTube player loads only when the visitor presses play, so the page stays fast on phones.
-for (const box of document.querySelectorAll('.player')) {
-  const link = box.querySelector('a');
-  link.addEventListener('click', e => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
-    const f = document.createElement('iframe');
-    f.src = `https://www.youtube-nocookie.com/embed/${box.dataset.id}?autoplay=1&playsinline=1&rel=0`;
-    f.title = box.dataset.title;
-    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    f.allowFullscreen = true;
-    f.referrerPolicy = 'strict-origin-when-cross-origin';
-    box.replaceChildren(f);
-    f.focus();
-  });
-}
-
 const lyrics = document.querySelector('.lyrics');
 if (lyrics) {
   let size = 22;

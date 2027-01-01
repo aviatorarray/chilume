@@ -20,8 +20,6 @@ p{margin:0 0 12px;max-width:62ch}
 .hero{padding-top:8px}
 .player{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:6px}
 .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.player a{position:absolute;inset:0;display:flex;align-items:flex-end;padding:12px;text-decoration:none}
-.player img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right}
 .portrait{border-radius:50%;max-width:min(100%,340px);margin-inline:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:8px 20px;border:0;border-radius:6px;background:var(--kumkum);color:#fff;font:inherit;text-decoration:none;cursor:pointer;position:relative}
 .btn:hover{background:#7f0f09}
